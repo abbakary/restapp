@@ -32,22 +32,21 @@ def customer_register(
     if not restaurant:
         raise HTTPException(status_code=404, detail="Restaurant not found")
 
-    # Check if email already exists in this restaurant
+    # Check if username already exists in this restaurant
     existing_user = db.query(models.User).filter(
-        models.User.email == request.email,
+        models.User.username == request.username,
         models.User.restaurant_id == x_restaurant_id,
         models.User.role == "customer"
     ).first()
     if existing_user:
-        raise HTTPException(status_code=400, detail="Email already registered")
+        raise HTTPException(status_code=400, detail="Username already taken")
 
     # Create new customer user
     user_id = str(uuid.uuid4())
     new_user = models.User(
         id=user_id,
         restaurant_id=x_restaurant_id,
-        name=request.name,
-        email=request.email,
+        username=request.username,
         role="customer",
         phone=request.phone,
         hashed_password=request.password  # Simplified - should be hashed in production
@@ -61,8 +60,7 @@ def customer_register(
         "user_id": user_id,
         "role": "customer",
         "restaurant_id": x_restaurant_id,
-        "name": request.name,
-        "email": request.email
+        "username": request.username
     }
 
 @router.post("/customer/login", response_model=schemas.CustomerAuthToken)
@@ -78,13 +76,13 @@ def customer_login(
 
     # Find customer user
     user = db.query(models.User).filter(
-        models.User.email == request.email,
+        models.User.username == request.username,
         models.User.restaurant_id == x_restaurant_id,
         models.User.role == "customer"
     ).first()
 
     if not user or user.hashed_password != request.password:  # Simplified check
-        raise HTTPException(status_code=401, detail="Invalid email or password")
+        raise HTTPException(status_code=401, detail="Invalid username or password")
 
     return {
         "access_token": f"fake-jwt-{user.id}",
@@ -93,7 +91,7 @@ def customer_login(
         "role": "customer",
         "restaurant_id": x_restaurant_id,
         "name": user.name,
-        "email": user.email
+        "username": user.username
     }
 
 # ===== Customer Portal Authentication (Portal URL based) =====
@@ -117,22 +115,21 @@ def customer_portal_register(
     if not restaurant:
         raise HTTPException(status_code=404, detail="Restaurant not found")
 
-    # Check if email already exists in this restaurant
+    # Check if username already exists in this restaurant
     existing_user = db.query(models.User).filter(
-        models.User.email == request.email,
+        models.User.username == request.username,
         models.User.restaurant_id == restaurant.id,
         models.User.role == "customer"
     ).first()
     if existing_user:
-        raise HTTPException(status_code=400, detail="Email already registered")
+        raise HTTPException(status_code=400, detail="Username already taken")
 
     # Create new customer user
     user_id = str(uuid.uuid4())
     new_user = models.User(
         id=user_id,
         restaurant_id=restaurant.id,
-        name=request.name,
-        email=request.email,
+        username=request.username,
         role="customer",
         phone=request.phone,
         hashed_password=request.password
@@ -146,8 +143,7 @@ def customer_portal_register(
         "user_id": user_id,
         "role": "customer",
         "restaurant_id": restaurant.id,
-        "name": request.name,
-        "email": request.email
+        "username": request.username
     }
 
 @router.post("/portal/{portal_url}/login", response_model=schemas.CustomerAuthToken)
@@ -171,13 +167,13 @@ def customer_portal_login(
 
     # Find customer user
     user = db.query(models.User).filter(
-        models.User.email == request.email,
+        models.User.username == request.username,
         models.User.restaurant_id == restaurant.id,
         models.User.role == "customer"
     ).first()
 
     if not user or user.hashed_password != request.password:
-        raise HTTPException(status_code=401, detail="Invalid email or password")
+        raise HTTPException(status_code=401, detail="Invalid username or password")
 
     return {
         "access_token": f"fake-jwt-{user.id}",
@@ -186,5 +182,5 @@ def customer_portal_login(
         "role": "customer",
         "restaurant_id": restaurant.id,
         "name": user.name,
-        "email": user.email
+        "username": user.username
     }

@@ -22,6 +22,7 @@ def seed_database():
         sysadmin = models.User(
             id="5c230f7b-2390-4e5e-9e4f-ab408201ff71",
             name="Super Admin",
+            username="sysadmin",
             email="sysadmin@platform.com",
             role="sysadmin",
             hashed_password="password",
@@ -36,17 +37,17 @@ def seed_database():
             id=restaurant_id,
             name="Demo Restaurant",
             address="123 Example Street",
-            customer_portal_url="mliman-com"
+            customer_portal_url="jjqma"
         )
         db.add(rest)
         
         # 1. Seed Users (attached to Demo Restaurant)
         print("Seeding users...")
         users = [
-            models.User(id="629fc2a5-979f-45ff-a2c2-d7312dfad44b", restaurant_id=restaurant_id, name="Admin User", email="admin@demo.com", role="admin", hashed_password="password", pin="1234"),
-            models.User(id="ce63ccc5-db8b-4399-9e5c-fbb23a1ef3d5", restaurant_id=restaurant_id, name="Reception Desk", email="reception@demo.com", role="reception", hashed_password="password", pin="1111"),
-            models.User(id="4bf7b2fe-f6ca-4e7b-8240-52d69d8afe77", restaurant_id=restaurant_id, name="Kitchen Display", email="kitchen@demo.com", role="kitchen", hashed_password="password", pin="2222"),
-            models.User(id="customer-demo-001", restaurant_id=restaurant_id, name="John Customer", email="customer@demo.com", role="customer", hashed_password="password", phone="555-0123")
+            models.User(id="629fc2a5-979f-45ff-a2c2-d7312dfad44b", restaurant_id=restaurant_id, name="Admin User", username="admin", email="admin@demo.com", role="admin", hashed_password="password", pin="1234"),
+            models.User(id="ce63ccc5-db8b-4399-9e5c-fbb23a1ef3d5", restaurant_id=restaurant_id, name="Reception Desk", username="reception", email="reception@demo.com", role="reception", hashed_password="password", pin="1111"),
+            models.User(id="4bf7b2fe-f6ca-4e7b-8240-52d69d8afe77", restaurant_id=restaurant_id, name="Kitchen Display", username="kitchen", email="kitchen@demo.com", role="kitchen", hashed_password="password", pin="2222"),
+            models.User(id="customer-demo-001", restaurant_id=restaurant_id, name="John Customer", username="customer1", email="customer@demo.com", role="customer", hashed_password="password", phone="555-0123")
         ]
         db.add_all(users)
             

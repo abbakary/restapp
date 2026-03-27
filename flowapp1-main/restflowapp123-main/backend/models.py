@@ -20,8 +20,9 @@ class User(Base):
     __tablename__ = "users"
     id = Column(String, primary_key=True, index=True)
     restaurant_id = Column(String, ForeignKey("restaurants.id"), nullable=True) # Nullable for SysAdmins
-    name = Column(String)
-    email = Column(String, unique=True, index=True)
+    name = Column(String, nullable=True)
+    username = Column(String, unique=True, index=True, nullable=True)
+    email = Column(String, unique=True, index=True, nullable=True)
     role = Column(String) # 'sysadmin', 'admin', 'reception', 'kitchen', 'customer'
     pin = Column(String, nullable=True)
     hashed_password = Column(String)

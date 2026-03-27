@@ -82,8 +82,8 @@ export default function OrderTrackingPage() {
 
   const fetchOrder = async () => {
     try {
-      // Need to include X-Restaurant-ID header, otherwise backend verify_restaurant throws 401/404
-      const restaurantId = sessionStorage.getItem('restaurant_id');
+      // Use localStorage with the correct key for customer portal
+      const restaurantId = localStorage.getItem('customer_restaurant_id');
       const headers: Record<string, string> = {};
       if (restaurantId) {
         headers['X-Restaurant-ID'] = restaurantId;

@@ -12,7 +12,9 @@ import {
   ArrowRight,
   Sparkles,
   ShieldCheck,
-  ArrowLeft
+  ArrowLeft,
+  Eye,
+  EyeOff
 } from 'lucide-react';
 import { toast } from 'sonner';
 import Image from 'next/image';
@@ -39,18 +41,18 @@ export default function PortalAuthPage() {
   const [activeTab, setActiveTab] = useState<'login' | 'register'>('login');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     setIsMounted(true);
   }, []);
 
   // Login state
-  const [loginEmail, setLoginEmail] = useState('');
+  const [loginUsername, setLoginUsername] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
 
   // Register state
-  const [registerName, setRegisterName] = useState('');
-  const [registerEmail, setRegisterEmail] = useState('');
+  const [registerUsername, setRegisterUsername] = useState('');
   const [registerPassword, setRegisterPassword] = useState('');
   const [registerPhone, setRegisterPhone] = useState('');
 
@@ -78,11 +80,11 @@ export default function PortalAuthPage() {
     };
 
     fetchRestaurantConfig();
-  }, [portalUrl, router]);
+  }, [portalUrl, router, isMounted]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!loginEmail || !loginPassword) {
+    if (!loginUsername || !loginPassword) {
       toast.error('Please fill in all fields');
       return;
     }
@@ -97,7 +99,7 @@ export default function PortalAuthPage() {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            email: loginEmail,
+            username: loginUsername,
             password: loginPassword,
           }),
         }
@@ -127,7 +129,7 @@ export default function PortalAuthPage() {
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!registerName || !registerEmail || !registerPassword) {
+    if (!registerUsername || !registerPhone || !registerPassword) {
       toast.error('Please fill in all fields');
       return;
     }
@@ -142,10 +144,9 @@ export default function PortalAuthPage() {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            name: registerName,
-            email: registerEmail,
+            username: registerUsername,
             password: registerPassword,
-            phone: registerPhone || undefined,
+            phone: registerPhone,
           }),
         }
       );
@@ -174,10 +175,10 @@ export default function PortalAuthPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-white dark:bg-black">
+      <div className="min-h-screen flex items-center justify-center bg-black">
         <div className="text-center">
-          <div className="w-12 h-12 border-4 border-primary/30 border-t-primary rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-gray-500 font-medium italic">Loading...</p>
+          <div className="w-12 h-12 border-4 border-amber-500/30 border-t-amber-500 rounded-full animate-spin mx-auto mb-4" />
+          <p className="text-amber-500/70 font-medium italic">Loading Gourmet Experience...</p>
         </div>
       </div>
     );
@@ -188,208 +189,163 @@ export default function PortalAuthPage() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-background flex flex-col items-center justify-start overflow-x-hidden pb-12">
-      {/* Dynamic Background */}
-      <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-primary/10 rounded-full blur-[120px] animate-pulse-glow" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-orange-400/10 rounded-full blur-[120px] animate-pulse-glow" style={{ animationDelay: '2s' }} />
+    <div className="min-h-screen w-full relative flex flex-col items-center justify-center overflow-x-hidden font-sans">
+      {/* Cinematic Background */}
+      <div className="fixed inset-0 z-0">
+        <Image
+          src="/gourmet-bg.png"
+          alt="Gourmet Background"
+          fill
+          className="object-cover"
+          priority
+        />
+        <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/80" />
       </div>
 
-      {/* Header Splash Area */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className="w-full h-52 bg-gradient-to-br from-primary via-orange-500 to-amber-500 relative flex items-end justify-center pb-12 overflow-hidden"
-      >
-        <div className="absolute inset-0 opacity-20">
-          <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
-            <path d="M0 100 C 20 80, 50 120, 100 80 L 100 0 L 0 0 Z" fill="white" />
-          </svg>
-        </div>
-
+      <div className="relative z-10 w-full max-w-[420px] px-8 flex flex-col items-center py-12">
+        {/* Gourmet Logo */}
         <motion.div
-          initial={{ scale: 0.8, y: 20, opacity: 0 }}
-          animate={{ scale: 1, y: 0, opacity: 1 }}
-          transition={{ type: "spring", damping: 15 }}
-          className="relative z-10 flex flex-col items-center"
-        >
-          <div className="bg-white p-3.5 rounded-[22px] shadow-2xl shadow-black/10 mb-3 animate-float transition-transform hover:scale-105">
-            {restaurant.logo_url ? (
-              <Image
-                src={restaurant.logo_url.startsWith('/static/') ? `${BASE_URL}${restaurant.logo_url}` : restaurant.logo_url}
-                alt={restaurant.name}
-                width={40}
-                height={40}
-                className="w-10 h-10 object-contain"
-              />
-            ) : (
-              <ChefHat className="w-8 h-8 text-primary" />
-            )}
-          </div>
-          <h1 className="text-3xl font-black text-white tracking-tight drop-shadow-sm">
-            {restaurant.name}
-          </h1>
-        </motion.div>
-
-        {/* Waves bottom decoration */}
-        <div className="absolute bottom-0 left-0 right-0 h-8 bg-background rounded-t-[32px]" />
-      </motion.div>
-
-      <div className="w-full max-w-[420px] px-6 -mt-4 relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: -30 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="text-center mb-8"
+          transition={{ duration: 0.8, ease: "easeOut" }}
+          className="w-full flex flex-col items-center mb-12"
         >
-          <h2 className="text-2xl font-bold text-foreground">
-            {activeTab === 'login' ? 'Welcome Back!' : 'Create Account'}
-          </h2>
-          <p className="text-muted-foreground text-sm mt-1.5 px-4 font-medium">
-            {activeTab === 'login'
-              ? 'Taste the world again with your favorite dishes'
-              : 'Join us and start your delicious journey today'}
-          </p>
+          <div className="relative w-64 h-40">
+            <Image
+              src="/gourmet-logo.png"
+              alt="Restaurant Logo"
+              fill
+              className="object-contain"
+              priority
+            />
+          </div>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.4 }}
+            className="text-center -mt-8"
+          >
+            <h1 className="text-4xl font-serif font-black text-[#facc15] tracking-widest drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] uppercase">
+              {restaurant.name}
+            </h1>
+            <p className="text-white/80 font-serif italic text-sm mt-1 tracking-wider drop-shadow-md">
+              Delicious Food & Dining
+            </p>
+          </motion.div>
         </motion.div>
 
-        {/* Auth Navigation - Modern Capsule Style */}
-        <div className="bg-muted/50 p-1 rounded-2xl flex items-center mb-8 border border-white dark:border-white/5 backdrop-blur-sm shadow-inner">
-          <button
-            onClick={() => setActiveTab('login')}
-            className={`flex-1 py-2.5 rounded-xl text-sm font-bold transition-all duration-300 relative ${activeTab === 'login' ? 'text-white font-black' : 'text-muted-foreground hover:text-foreground'
-              }`}
-          >
-            {activeTab === 'login' && (
-              <motion.div
-                layoutId="activeTabBg"
-                className="absolute inset-0 bg-primary rounded-xl shadow-[0_4px_15px_rgba(255,107,0,0.3)]"
-                transition={{ type: 'spring', bounce: 0.2, duration: 0.6 }}
-              />
-            )}
-            <span className="relative z-10">Sign In</span>
-          </button>
-          <button
-            onClick={() => setActiveTab('register')}
-            className={`flex-1 py-2.5 rounded-xl text-sm font-bold transition-all duration-300 relative ${activeTab === 'register' ? 'text-white font-black' : 'text-muted-foreground hover:text-foreground'
-              }`}
-          >
-            {activeTab === 'register' && (
-              <motion.div
-                layoutId="activeTabBg"
-                className="absolute inset-0 bg-primary rounded-xl shadow-[0_4px_15px_rgba(255,107,0,0.3)]"
-                transition={{ type: 'spring', bounce: 0.2, duration: 0.6 }}
-              />
-            )}
-            <span className="relative z-10">Register</span>
-          </button>
-        </div>
-
-        {/* Forms Area */}
+        {/* Auth Forms */}
         <AnimatePresence mode="wait">
           <motion.div
             key={activeTab}
-            initial={{ opacity: 0, x: activeTab === 'login' ? -10 : 10, filter: 'blur(8px)' }}
-            animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
-            exit={{ opacity: 0, x: activeTab === 'login' ? 10 : -10, filter: 'blur(8px)' }}
-            transition={{ duration: 0.3, ease: "easeOut" }}
-            className="space-y-5 pb-4"
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 1.05 }}
+            transition={{ duration: 0.4 }}
+            className="w-full space-y-6"
           >
             {activeTab === 'login' ? (
-              <form onSubmit={handleLogin} className="space-y-4">
-                <div className="space-y-2">
-                  <label className="text-[13px] font-bold text-foreground/80 ml-1">Email Address</label>
-                  <div className="relative group">
-                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-muted-foreground group-focus-within:text-primary transition-colors">
-                      <Mail className="w-5 h-5" />
-                    </div>
-                    <input
-                      type="email"
-                      value={loginEmail}
-                      onChange={(e) => setLoginEmail(e.target.value)}
-                      disabled={isSubmitting}
-                      placeholder="Enter your email"
-                      className="w-full h-14 pl-11 pr-4 rounded-[20px] bg-white dark:bg-black/20 border border-border focus:border-primary/50 focus:ring-4 focus:ring-primary/5 outline-none transition-all text-[15px] font-medium placeholder:text-muted-foreground/50 shadow-sm"
-                    />
+              <form onSubmit={handleLogin} className="space-y-5">
+                {/* Username Input */}
+                <div className="relative group">
+                  <div className="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none text-white/70 group-focus-within:text-amber-400 transition-colors">
+                    <User className="w-5 h-5" />
                   </div>
+                  <input
+                    type="text"
+                    value={loginUsername}
+                    onChange={(e) => setLoginUsername(e.target.value)}
+                    disabled={isSubmitting}
+                    placeholder="Username"
+                    className="w-full h-14 pl-14 pr-6 rounded-[20px] bg-black/40 backdrop-blur-md border border-amber-900/30 focus:border-amber-500/50 outline-none transition-all text-white placeholder:text-white/40 shadow-2xl"
+                  />
                 </div>
 
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between px-1">
-                    <label className="text-[13px] font-bold text-foreground/80">Password</label>
-                    <button type="button" className="text-xs font-bold text-primary hover:text-primary/80 transition-colors">
-                      Forgot?
-                    </button>
+                {/* Password Input */}
+                <div className="relative group">
+                  <div className="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none text-white/70 group-focus-within:text-amber-400 transition-colors">
+                    <Lock className="w-5 h-5" />
                   </div>
-                  <div className="relative group">
-                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-muted-foreground group-focus-within:text-primary transition-colors">
-                      <Lock className="w-5 h-5" />
-                    </div>
-                    <input
-                      type="password"
-                      value={loginPassword}
-                      onChange={(e) => setLoginPassword(e.target.value)}
-                      disabled={isSubmitting}
-                      placeholder="••••••••"
-                      className="w-full h-14 pl-11 pr-4 rounded-[20px] bg-white dark:bg-black/20 border border-border focus:border-primary/50 focus:ring-4 focus:ring-primary/5 outline-none transition-all text-[15px] font-medium placeholder:text-muted-foreground/50 shadow-sm"
-                    />
-                  </div>
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    value={loginPassword}
+                    onChange={(e) => setLoginPassword(e.target.value)}
+                    disabled={isSubmitting}
+                    placeholder="Password"
+                    className="w-full h-14 pl-14 pr-14 rounded-[20px] bg-black/40 backdrop-blur-md border border-amber-900/30 focus:border-amber-500/50 outline-none transition-all text-white placeholder:text-white/40 shadow-2xl"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute inset-y-0 right-0 pr-5 flex items-center text-white/50 hover:text-white transition-colors"
+                  >
+                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                  </button>
+                </div>
+
+                <div className="flex justify-center">
+                  <button type="button" className="text-sm font-medium text-white/70 hover:text-white transition-colors">
+                    Forgot Password?
+                  </button>
                 </div>
 
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full h-14 mt-4 bg-primary text-white font-bold rounded-[22px] flex items-center justify-center gap-2 transition-all active:scale-[0.97] disabled:opacity-70 shadow-[0_10px_25px_-5px_rgba(255,107,0,0.4)] hover:shadow-[0_15px_30px_-5px_rgba(255,107,0,0.5)] group h-14"
+                  className="w-full h-15 bg-gradient-to-r from-[#d97706] via-[#f59e0b] to-[#d97706] text-white font-bold text-xl rounded-2xl shadow-[0_8px_25px_-5px_rgba(217,119,6,0.5)] active:scale-[0.98] transition-all flex items-center justify-center gap-2 border border-amber-400/30"
                 >
                   {isSubmitting ? (
-                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    <div className="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                   ) : (
-                    <>
-                      Sign In
-                      <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-                    </>
+                    "Login"
                   )}
                 </button>
+
+                {/* Divider */}
+                <div className="flex items-center gap-4 py-2">
+                  <div className="h-[1px] flex-1 bg-gradient-to-r from-transparent to-white/20" />
+                  <span className="text-white/50 text-sm font-medium italic">Or</span>
+                  <div className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-white/20" />
+                </div>
+
+                {/* Bottom Actions */}
+                <div className="grid grid-cols-2 gap-4 pt-4 mt-auto">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('register')}
+                    className="flex flex-col items-center justify-center py-4 px-2 bg-gradient-to-b from-green-600 to-green-800 rounded-2xl border border-green-400/30 shadow-xl group active:scale-95 transition-all"
+                  >
+                    <span className="text-white font-bold text-lg leading-tight uppercase tracking-tight">Sign Up</span>
+                    <span className="text-white/70 text-[10px] font-medium uppercase tracking-widest mt-0.5">Create Account</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="flex flex-col items-center justify-center py-4 px-2 bg-black/40 backdrop-blur-md rounded-2xl border border-amber-900/30 shadow-xl group active:scale-95 transition-all hover:bg-black/50"
+                  >
+                    <span className="text-white font-bold text-lg leading-tight uppercase tracking-tight">Guest Login</span>
+                    <span className="text-white/70 text-[10px] font-medium uppercase tracking-widest mt-0.5">Login as Guest</span>
+                  </button>
+                </div>
               </form>
             ) : (
               <form onSubmit={handleRegister} className="space-y-4">
-                <div className="space-y-2">
-                  <label className="text-[13px] font-bold text-foreground/80 ml-1">Full Name</label>
+                <div className="space-y-4">
                   <div className="relative group">
-                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-muted-foreground group-focus-within:text-primary transition-colors">
+                    <div className="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none text-white/70 group-focus-within:text-amber-400">
                       <User className="w-5 h-5" />
                     </div>
                     <input
                       type="text"
-                      value={registerName}
-                      onChange={(e) => setRegisterName(e.target.value)}
+                      value={registerUsername}
+                      onChange={(e) => setRegisterUsername(e.target.value)}
                       disabled={isSubmitting}
-                      placeholder="How should we call you?"
-                      className="w-full h-14 pl-11 pr-4 rounded-[20px] bg-white dark:bg-black/20 border border-border focus:border-primary/50 focus:ring-4 focus:ring-primary/5 outline-none transition-all text-[15px] font-medium placeholder:text-muted-foreground/50 shadow-sm"
+                      placeholder="Choose Username"
+                      className="w-full h-14 pl-14 pr-6 rounded-[20px] bg-black/40 backdrop-blur-md border border-amber-900/30 focus:border-amber-500/50 outline-none transition-all text-white placeholder:text-white/40 shadow-2xl"
                     />
                   </div>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-[13px] font-bold text-foreground/80 ml-1">Email Address</label>
                   <div className="relative group">
-                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-muted-foreground group-focus-within:text-primary transition-colors">
-                      <Mail className="w-5 h-5" />
-                    </div>
-                    <input
-                      type="email"
-                      value={registerEmail}
-                      onChange={(e) => setRegisterEmail(e.target.value)}
-                      disabled={isSubmitting}
-                      placeholder="you@example.com"
-                      className="w-full h-14 pl-11 pr-4 rounded-[20px] bg-white dark:bg-black/20 border border-border focus:border-primary/50 focus:ring-4 focus:ring-primary/5 outline-none transition-all text-[15px] font-medium placeholder:text-muted-foreground/50 shadow-sm"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-[13px] font-bold text-foreground/80 ml-1">Phone Number</label>
-                  <div className="relative group">
-                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-muted-foreground group-focus-within:text-primary transition-colors">
+                    <div className="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none text-white/70 group-focus-within:text-amber-400">
                       <Phone className="w-5 h-5" />
                     </div>
                     <input
@@ -397,16 +353,12 @@ export default function PortalAuthPage() {
                       value={registerPhone}
                       onChange={(e) => setRegisterPhone(e.target.value)}
                       disabled={isSubmitting}
-                      placeholder="+(971) --- ----"
-                      className="w-full h-14 pl-11 pr-4 rounded-[20px] bg-white dark:bg-black/20 border border-border focus:border-primary/50 focus:ring-4 focus:ring-primary/5 outline-none transition-all text-[15px] font-medium placeholder:text-muted-foreground/50 shadow-sm"
+                      placeholder="Phone Number"
+                      className="w-full h-14 pl-14 pr-6 rounded-[20px] bg-black/40 backdrop-blur-md border border-amber-900/30 focus:border-amber-500/50 outline-none transition-all text-white placeholder:text-white/40 shadow-2xl"
                     />
                   </div>
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-[13px] font-bold text-foreground/80 ml-1">Password</label>
                   <div className="relative group">
-                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-muted-foreground group-focus-within:text-primary transition-colors">
+                    <div className="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none text-white/70 group-focus-within:text-amber-400">
                       <Lock className="w-5 h-5" />
                     </div>
                     <input
@@ -414,8 +366,8 @@ export default function PortalAuthPage() {
                       value={registerPassword}
                       onChange={(e) => setRegisterPassword(e.target.value)}
                       disabled={isSubmitting}
-                      placeholder="Minimum 8 characters"
-                      className="w-full h-14 pl-11 pr-4 rounded-[20px] bg-white dark:bg-black/20 border border-border focus:border-primary/50 focus:ring-4 focus:ring-primary/5 outline-none transition-all text-[15px] font-medium placeholder:text-muted-foreground/50 shadow-sm"
+                      placeholder="Choose Password"
+                      className="w-full h-14 pl-14 pr-6 rounded-[20px] bg-black/40 backdrop-blur-md border border-amber-900/30 focus:border-amber-500/50 outline-none transition-all text-white placeholder:text-white/40 shadow-2xl"
                     />
                   </div>
                 </div>
@@ -423,46 +375,63 @@ export default function PortalAuthPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full h-14 mt-4 bg-primary text-white font-bold rounded-[22px] flex items-center justify-center gap-2 transition-all active:scale-[0.97] disabled:opacity-70 shadow-[0_10px_25px_-5px_rgba(255,107,0,0.4)] hover:shadow-[0_15px_30px_-5px_rgba(255,107,0,0.5)] group h-14"
+                  className="w-full h-15 bg-gradient-to-r from-green-600 to-green-700 text-white font-bold text-xl rounded-2xl shadow-xl active:scale-[0.98] transition-all flex items-center justify-center gap-2 border border-green-400/30 mt-4"
                 >
                   {isSubmitting ? (
-                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    <div className="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                   ) : (
-                    <>
-                      Create Account
-                      <Sparkles className="w-5 h-5 transition-transform group-hover:rotate-12" />
-                    </>
+                    "Create Account"
                   )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('login')}
+                  className="w-full text-white/70 text-sm font-bold flex items-center justify-center gap-2 mt-4 hover:text-white transition-colors"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  Back to Sign In
                 </button>
               </form>
             )}
           </motion.div>
         </AnimatePresence>
 
-        {/* Footer Info */}
-        <div className="flex flex-col items-center gap-4 mt-auto py-4">
-          <div className="flex items-center gap-6 opacity-60">
-            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider">
-              <ShieldCheck className="w-4 h-4 text-green-500" />
-              Secure
-            </div>
-            <div className="w-1 h-1 rounded-full bg-border" />
-            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider">
-              <Sparkles className="w-4 h-4 text-amber-500" />
-              Fast
-            </div>
+        {/* Global Footer Elements */}
+        <div className="mt-12 flex items-center gap-6 text-white/30 text-[10px] font-bold tracking-[0.2em] uppercase">
+          <div className="flex items-center gap-1.5">
+            <ShieldCheck className="w-3.5 h-3.5 text-green-500 opacity-50" />
+            Secure
           </div>
-
-          <button
-            type="button"
-            onClick={() => router.back()}
-            className="flex items-center gap-2 text-sm font-bold text-muted-foreground hover:text-foreground transition-colors mt-2"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Menu
-          </button>
+          <div className="w-1 h-1 rounded-full bg-white/20" />
+          <div className="flex items-center gap-1.5">
+            <Sparkles className="w-3.5 h-3.5 text-amber-500 opacity-50" />
+            Fast
+          </div>
         </div>
+
+        <button
+          type="button"
+          onClick={() => router.back()}
+          className="flex items-center gap-2 text-sm font-bold text-white/50 hover:text-white transition-colors mt-8"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          Back to Menu
+        </button>
       </div>
+
+      <style jsx global>{`
+        @keyframes float {
+          0%, 100% { transform: translateY(0px) rotate(0deg); }
+          50% { transform: translateY(-10px) rotate(1deg); }
+        }
+        .animate-float {
+          animation: float 6s ease-in-out infinite;
+        }
+        input::placeholder {
+          color: rgba(255, 255, 255, 0.4);
+        }
+      `}</style>
     </div>
   );
 }

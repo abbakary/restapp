@@ -30,7 +30,6 @@ class Restaurant(RestaurantBase):
         return v
 
     class Config:
-        orm_mode = True
         from_attributes = True
 
 class RestaurantPortalConfig(BaseModel):
@@ -50,7 +49,6 @@ class RestaurantPortalConfig(BaseModel):
         return v
 
     class Config:
-        orm_mode = True
         from_attributes = True
 
 class MenuItemBase(BaseModel):
@@ -72,7 +70,6 @@ class MenuItem(MenuItemBase):
         return v
 
     class Config:
-        orm_mode = True
         from_attributes = True
 
 class MenuItemCreate(BaseModel):
@@ -93,7 +90,6 @@ class OrderItem(OrderItemBase):
     order_id: str
     menu_item: MenuItem
     class Config:
-        orm_mode = True
         from_attributes = True
 
 class OrderBase(BaseModel):
@@ -157,7 +153,6 @@ class Order(OrderBase):
     items: List[OrderItem]
 
     class Config:
-        orm_mode = True
         from_attributes = True
 
 class OrderApprovalRequest(BaseModel):
@@ -195,7 +190,6 @@ class RestaurantTable(BaseModel):
     seats: int = 4
 
     class Config:
-        orm_mode = True
         from_attributes = True
 
 class PaymentBase(BaseModel):
@@ -213,7 +207,6 @@ class Payment(PaymentBase):
     airpay_transaction_id: Optional[str] = None
     created_at: datetime
     class Config:
-        orm_mode = True
         from_attributes = True
 
 class PaymentInitiateRequest(BaseModel):
@@ -234,7 +227,6 @@ class Notification(NotificationBase):
     read: bool
     created_at: datetime
     class Config:
-        orm_mode = True
         from_attributes = True
 
 class AppStats(BaseModel):
@@ -260,8 +252,9 @@ class AuthToken(BaseModel):
     restaurant_id: Optional[str] = None
 
 class UserBase(BaseModel):
-    name: str
-    email: str
+    name: Optional[str] = None
+    username: Optional[str] = None
+    email: Optional[str] = None
     role: str
     restaurant_id: Optional[str] = None
     pin: Optional[str] = None
@@ -270,7 +263,6 @@ class User(UserBase):
     id: str
     created_at: datetime
     class Config:
-        orm_mode = True
         from_attributes = True
 
 class PlatformStats(BaseModel):
@@ -280,13 +272,12 @@ class PlatformStats(BaseModel):
     total_revenue: float
 
 class CustomerRegisterRequest(BaseModel):
-    name: str
-    email: str
+    username: str
+    phone: str
     password: str
-    phone: Optional[str] = None
 
 class CustomerLoginRequest(BaseModel):
-    email: str
+    username: str
     password: str
 
 class CustomerAuthToken(BaseModel):
@@ -295,8 +286,8 @@ class CustomerAuthToken(BaseModel):
     user_id: str
     role: str
     restaurant_id: str
-    name: str
-    email: str
+    name: Optional[str] = None
+    username: str
 
 class DriverBase(BaseModel):
     name: str
@@ -330,7 +321,6 @@ class Driver(DriverBase):
     updated_at: datetime
 
     class Config:
-        orm_mode = True
         from_attributes = True
 
 class DriverLocationUpdate(BaseModel):
